@@ -1,0 +1,6 @@
+{
+  "name": "JustMitra",
+  "description": "Smart browser-based digital tools for cyber cafes, print shops, and small businesses with user and admin management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

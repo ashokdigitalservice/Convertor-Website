@@ -1,0 +1,155 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-sans: "DM Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  body {
+    @apply bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0B1120] dark:text-[#F1F5F9] transition-colors duration-200;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Tool card icon micro-animations triggered on parent .group:hover */
+@keyframes tm-bob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes tm-float-slow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(3deg); }
+}
+@keyframes tm-float-alt {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(-4deg); }
+}
+@keyframes tm-scan {
+  0% { transform: translateY(-18px); opacity: 0.2; }
+  50% { transform: translateY(18px); opacity: 1; }
+  100% { transform: translateY(-18px); opacity: 0.2; }
+}
+@keyframes tm-flicker {
+  0%, 100% { transform: scaleY(1) scaleX(1) translateY(0); opacity: 0.95; }
+  35% { transform: scaleY(1.16) scaleX(0.92) translateY(-1px); opacity: 1; }
+  70% { transform: scaleY(0.92) scaleX(1.06) translateY(0.5px); opacity: 0.88; }
+}
+@keyframes tm-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-9deg) translateY(-1.5px); }
+  75% { transform: rotate(7deg) translateY(-2.5px); }
+}
+@keyframes tm-write {
+  0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+  30% { transform: translate(4px, -2px) rotate(-6deg); }
+  65% { transform: translate(-2px, 1px) rotate(4deg); }
+}
+@keyframes tm-pulse-arrow {
+  0%, 100% { transform: translateX(0px); }
+  50% { transform: translateX(4px); }
+}
+@keyframes tm-spin-hand {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes tm-pop {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.16); }
+}
+@keyframes tm-dropdown-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.tm-icon-stage {
+  transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.28s ease;
+  will-change: transform;
+}
+.group:hover .tm-icon-stage {
+  transform: translateY(-5px) scale(1.08);
+  filter: drop-shadow(0 12px 18px rgba(76, 29, 149, 0.18));
+}
+
+.tm-part {
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.group:hover .tm-hover-bob { animation: tm-bob 1.2s ease-in-out infinite; }
+.group:hover .tm-hover-float { animation: tm-float-slow 1.6s ease-in-out infinite; }
+.group:hover .tm-hover-float-alt { animation: tm-float-alt 1.45s ease-in-out infinite; }
+.group:hover .tm-hover-scan { animation: tm-scan 1.3s ease-in-out infinite; }
+.group:hover .tm-hover-flicker { animation: tm-flicker 0.65s ease-in-out infinite; transform-origin: bottom center; }
+.group:hover .tm-hover-wiggle { animation: tm-wiggle 0.9s ease-in-out infinite; }
+.group:hover .tm-hover-write { animation: tm-write 0.95s ease-in-out infinite; }
+.group:hover .tm-hover-arrow { animation: tm-pulse-arrow 0.8s ease-in-out infinite; }
+.group:hover .tm-hover-spin { animation: tm-spin-hand 1.8s linear infinite; }
+.group:hover .tm-hover-pop { animation: tm-pop 0.85s ease-in-out infinite; }
+
+.group:hover .tm-hover-peek-up { transform: translateY(-8px) scale(1.03); }
+.group:hover .tm-hover-fan-left { transform: rotate(-16deg) translate(-6px, -2px); }
+.group:hover .tm-hover-fan-right { transform: rotate(16deg) translate(6px, -2px); }
+.group:hover .tm-hover-join-left { transform: translateX(3px) rotate(-2deg); }
+.group:hover .tm-hover-join-right { transform: translateX(-3px) rotate(2deg); }
+.group:hover .tm-hover-tilt-l { transform: rotate(-8deg) translateY(-2px); }
+.group:hover .tm-hover-tilt-r { transform: rotate(8deg) translateY(-3px); }
+.group:hover .tm-hover-slide-out { transform: translateY(-7px); }
+.group:hover .tm-hover-lift-lg { transform: translateY(-10px) rotate(-4deg); }
+
+.tm-dropdown-in {
+  animation: tm-dropdown-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Dedicated print layout for tools (passport sheet, ID sheet, resume, invoice, biodata, OMR, card) */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-area {
+    position: static !important;
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+  @page {
+    margin: 8mm;
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public-to-owner/admin non-PII user account profile, role, plan, and credits.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["user", "operator", "admin"] },
+        "plan": { "type": "string", "enum": ["free", "basic", "pro"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "shopName": { "type": "string", "maxLength": 120 },
+        "credits": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "plan", "status", "shopName", "credits", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Strictly isolated PII record for a user account (email, phone, address, GSTIN).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "address": { "type": "string", "maxLength": 300 },
+        "gstin": { "type": "string", "maxLength": 20 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "phone", "address", "gstin", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-managed administrator grant document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "SavedDocument": {
+      "title": "SavedDocument",
+      "description": "User-saved structured document draft created inside JustMitra tools (Resume, Biodata, Invoice, Card, Letterhead).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toolId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["print-photos", "pdf-docs", "cards-resumes", "shop-coaching"] },
+        "payload": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "toolId", "title", "category", "payload", "createdAt", "updatedAt"]
+    },
+    "ToolActivity": {
+      "title": "ToolActivity",
+      "description": "Audit log of tool exports and saves performed by a signed-in user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "toolId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toolName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "category": { "type": "string", "enum": ["print-photos", "pdf-docs", "cards-resumes", "shop-coaching"] },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "userName", "toolId", "toolName", "category", "summary", "createdAt"]
+    },
+    "PlanRequest": {
+      "title": "PlanRequest",
+      "description": "Subscription plan upgrade request submitted by a user and reviewed by an admin.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "currentPlan": { "type": "string", "enum": ["free", "basic", "pro"] },
+        "requestedPlan": { "type": "string", "enum": ["basic", "pro"] },
+        "note": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "userName", "currentPlan", "requestedPlan", "note", "status", "createdAt", "updatedAt"]
+    },
+    "WebsiteInquiry": {
+      "title": "WebsiteInquiry",
+      "description": "Custom website design lead submitted by a business owner or cyber cafe.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "shopName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 20 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "packageType": { "type": "string", "enum": ["starter", "business", "ecommerce", "portal"] },
+        "message": { "type": "string", "maxLength": 800 },
+        "status": { "type": "string", "enum": ["new", "contacted", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "shopName", "phone", "city", "packageType", "message", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Non-PII user account profile document with role, plan, credits, and status."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Strictly isolated PII document containing email, phone, address, and GSTIN."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator grant records."
+    },
+    "/savedDocuments/{docId}": {
+      "schema": { "$ref": "#/entities/SavedDocument" },
+      "description": "User-owned saved drafts for Resume, Biodata, Invoice, and Card tools."
+    },
+    "/toolActivity/{activityId}": {
+      "schema": { "$ref": "#/entities/ToolActivity" },
+      "description": "Append-only user activity records from tool exports and saves."
+    },
+    "/planRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/PlanRequest" },
+      "description": "User plan upgrade requests reviewed by admins."
+    },
+    "/websiteInquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/WebsiteInquiry" },
+      "description": "Website design service inquiries submitted by users and managed by admins."
+    }
+  }
+}

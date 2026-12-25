@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:version='2' expr:dir='data:blog.languageDirection' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+  <head>
+    <meta charset='UTF-8'/>
+    <meta content='width=device-width, initial-scale=1.0' name='viewport'/>
+    <title><data:blog.pageTitle/> — ToolMitra Free Digital Tools</title>
+    <meta content='Free browser tools for cyber cafes and print shops: ID card crop, passport photo, GST bill maker, festival poster maker, letterhead, rate list, resume, and wedding cards.' name='description'/>
+    <b:skin><![CDATA[
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      #toolmitra-frame {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        border: 0;
+        margin: 0;
+        padding: 0;
+        display: block;
+      }
+      .tm-hidden { display: none !important; }
+    ]]></b:skin>
+  </head>
+  <body>
+    <!-- Replace YOUR_HOSTED_APP_URL below with your live Netlify / Cloudflare Pages / GitHub Pages URL -->
+    <iframe
+      id='toolmitra-frame'
+      src='YOUR_HOSTED_APP_URL'
+      allow='camera; clipboard-read; clipboard-write; web-share'
+      allowfullscreen='allowfullscreen'
+      title='ToolMitra — Free Digital Tools for Cyber Cafes &amp; Print Shops'>
+    </iframe>
+
+    <!-- Required Blogger section (kept hidden so ToolMitra shows full-screen) -->
+    <div class='tm-hidden'>
+      <b:section id='main-section' showaddelement='no'>
+        <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog'/>
+      </b:section>
+    </div>
+  </body>
+</html>

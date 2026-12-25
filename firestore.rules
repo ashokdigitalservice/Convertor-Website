@@ -1,0 +1,339 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'ashokdigitalservice@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidOptString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidCategory(cat) {
+      return cat in ['print-photos', 'pdf-docs', 'cards-resumes', 'shop-coaching'];
+    }
+
+    function isValidPlan(plan) {
+      return plan in ['free', 'basic', 'pro'];
+    }
+
+    function isValidRole(role) {
+      return role in ['user', 'operator', 'admin'];
+    }
+
+    function isValidStatus(st) {
+      return st in ['active', 'suspended'];
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'plan', 'status', 'shopName', 'credits', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'role', 'plan', 'status', 'shopName', 'credits', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && isValidOptString(data, 'photoURL', 500)
+        && isValidRole(data.role)
+        && isValidPlan(data.plan)
+        && isValidStatus(data.status)
+        && data.shopName is string && data.shopName.size() <= 120
+        && data.credits is number && data.credits >= 0 && data.credits <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data) {
+      return data.keys().hasAll(['uid', 'email', 'phone', 'address', 'gstin', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'phone', 'address', 'gstin', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() <= 180
+        && data.phone is string && data.phone.size() <= 20
+        && data.address is string && data.address.size() <= 300
+        && data.gstin is string && data.gstin.size() <= 20
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['uid', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'createdAt'])
+        && isValidId(data.uid)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSavedDocument(data) {
+      return data.keys().hasAll(['ownerId', 'toolId', 'title', 'category', 'payload', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'toolId', 'title', 'category', 'payload', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && isValidId(data.toolId) && data.toolId.size() <= 64
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && isValidCategory(data.category)
+        && data.payload is map && data.payload.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidToolActivity(data) {
+      return data.keys().hasAll(['ownerId', 'userName', 'toolId', 'toolName', 'category', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'userName', 'toolId', 'toolName', 'category', 'summary', 'createdAt'])
+        && isValidId(data.ownerId)
+        && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 100
+        && isValidId(data.toolId) && data.toolId.size() <= 64
+        && data.toolName is string && data.toolName.size() >= 1 && data.toolName.size() <= 100
+        && isValidCategory(data.category)
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 240
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPlanRequest(data) {
+      return data.keys().hasAll(['ownerId', 'userName', 'currentPlan', 'requestedPlan', 'note', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'userName', 'currentPlan', 'requestedPlan', 'note', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 100
+        && isValidPlan(data.currentPlan)
+        && data.requestedPlan in ['basic', 'pro']
+        && data.note is string && data.note.size() <= 300
+        && data.status in ['pending', 'approved', 'rejected']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWebsiteInquiry(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'shopName', 'phone', 'city', 'packageType', 'message', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'shopName', 'phone', 'city', 'packageType', 'message', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.shopName is string && data.shopName.size() >= 2 && data.shopName.size() <= 120
+        && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 20
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+        && data.packageType in ['starter', 'business', 'ecommerce', 'portal']
+        && data.message is string && data.message.size() <= 800
+        && data.status in ['new', 'contacted', 'completed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. User Profiles (non-PII metadata)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() || (
+            isOwner(userId)
+            && incoming().role == 'user'
+            && incoming().plan == 'free'
+            && incoming().status == 'active'
+            && incoming().credits == 50
+          )
+        );
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'plan', 'status', 'credits', 'displayName', 'shopName', 'photoURL', 'updatedAt'])) ||
+          (isOwner(userId)
+            && existing().status == 'active'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'shopName', 'updatedAt']))
+        );
+
+      allow delete: if isValidId(userId) && isAdmin();
+
+      // Strictly isolated PII subcollection
+      match /private/info {
+        allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+        allow list: if false;
+
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidUserPrivateInfo(incoming())
+          && incoming().uid == userId
+          && incoming().updatedAt == request.time
+          && (isOwner(userId) || isAdmin());
+
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidUserPrivateInfo(incoming())
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'phone', 'address', 'gstin', 'updatedAt'])
+          && (isOwner(userId) || isAdmin());
+
+        allow delete: if isValidId(userId) && isAdmin();
+      }
+    }
+
+    // 2. Trusted Admin Registry
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(adminUid)
+        && isValidAdminRecord(incoming())
+        && incoming().uid == adminUid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(adminUid) && isAdmin() && adminUid != request.auth.uid;
+    }
+
+    // 3. Saved Tool Documents (Resumes, Biodatas, Invoices, Cards)
+    match /savedDocuments/{docId} {
+      allow get: if isValidId(docId) && (
+        (isSignedIn() && existing().ownerId == request.auth.uid) || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().ownerId == request.auth.uid || isAdmin()
+      );
+
+      allow create: if isVerified()
+        && isValidId(docId)
+        && isValidSavedDocument(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(docId)
+        && isValidSavedDocument(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'payload', 'updatedAt']))
+        );
+
+      allow delete: if isValidId(docId) && (
+        (isVerified() && existing().ownerId == request.auth.uid) || isAdmin()
+      );
+    }
+
+    // 4. Tool Activity Logs (append-only)
+    match /toolActivity/{activityId} {
+      allow get: if isValidId(activityId) && (
+        (isSignedIn() && existing().ownerId == request.auth.uid) || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().ownerId == request.auth.uid || isAdmin()
+      );
+
+      allow create: if isVerified()
+        && isValidId(activityId)
+        && isValidToolActivity(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isValidId(activityId) && isAdmin();
+    }
+
+    // 5. Plan Upgrade Requests
+    match /planRequests/{requestId} {
+      allow get: if isValidId(requestId) && (
+        (isSignedIn() && existing().ownerId == request.auth.uid) || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().ownerId == request.auth.uid || isAdmin()
+      );
+
+      allow create: if isVerified()
+        && isValidId(requestId)
+        && isValidPlanRequest(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(requestId)
+        && isValidPlanRequest(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        );
+
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+
+    // 6. Custom Website Design Inquiries
+    match /websiteInquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && (
+        (isSignedIn() && existing().ownerId == request.auth.uid) || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().ownerId == request.auth.uid || isAdmin()
+      );
+
+      allow create: if isVerified()
+        && isValidId(inquiryId)
+        && isValidWebsiteInquiry(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(inquiryId)
+        && isValidWebsiteInquiry(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+          (existing().ownerId == request.auth.uid
+            && existing().status != 'completed'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['phone', 'city', 'packageType', 'message', 'updatedAt']))
+        );
+
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+  }
+}
